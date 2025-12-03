@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SHAVX PPC Tracker & Checklist</title>
+<style>
+:root{--bg:#000000;--card:#0a0a0a;--accent:#d4af37;--muted:#c5b887;--glass:rgba(212,175,55,0.06)}
+body{font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;margin:0;background:linear-gradient(180deg,#000000 0%, #0a0a0a 100%);color:#f6f2ea}
+.wrap{max-width:1100px;margin:28px auto;padding:22px;border-radius:12px;background:linear-gradient(180deg, rgba(212,175,55,0.02), rgba(0,0,0,0.02));border:1px solid rgba(212,175,55,0.06)}
+.header{display:flex;align-items:center;gap:12px}
+.logo{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#b8872f);display:flex;align-items:center;justify-content:center;font-weight:700;color:#111}
+h1{margin:0;font-size:20px}
+.lead{color:var(--muted);margin-top:6px}
+.grid{display:grid;grid-template-columns:1fr 360px;gap:18px;margin-top:18px}
+.card{background:rgba(255,255,255,0.02);padding:16px;border-radius:10px;border:1px solid rgba(212,175,55,0.04)}
+.section{margin-bottom:14px}
+.label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+.input, textarea, select{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:#070707;color:#fff}
+.btn{display:inline-block;padding:10px 14px;border-radius:8px;background:var(--accent);color:#111;font-weight:700;text-decoration:none;border:none;cursor:pointer}
+.small{font-size:13px;color:var(--muted)}
+.table{width:100%;border-collapse:collapse;margin-top:8px}
+.table th,.table td{padding:8px;border-bottom:1px dashed rgba(255,255,255,0.03);text-align:left}
+.checklist{display:flex;flex-direction:column;gap:8px}
+.checkitem{display:flex;align-items:center;gap:10px}
+.toggle{appearance:none;width:40px;height:22px;background:rgba(255,255,255,0.03);border-radius:20px;position:relative;cursor:pointer}
+.toggle:after{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;left:3px;top:3px;transition:all .18s}
+.toggle:checked{background:linear-gradient(90deg,#b8872f, #d4af37)}
+.toggle:checked:after{left:21px}
+.actions{display:flex;gap:8px;margin-top:10px}
+.footer{margin-top:12px;color:var(--muted);font-size:13px}
+@media(max-width:980px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="logo">SH</div>
+    <div>
+      <h1>SHAVX PPC Tracker & Checklist</h1>
+      <div class="lead">Interactive tracker for inventory, budget, ACOS, DOS + live checklist for launch ops.</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <main>
+
+      <div class="card section">
+        <h3>Live Tracker</h3>
+        <div class="small">Enter metrics below — values persist locally in your browser.</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+          <div>
+            <label class="label">Current Inventory (units)</label>
+            <input id="inventory" class="input" type="number" min="0" />
+          </div>
+          <div>
+            <label class="label">Avg Daily Sales (units/day)</label>
+            <input id="dailySales" class="input" type="number" min="0" />
+          </div>
+          <div>
+            <label class="label">Restock ETA (days)</label>
+            <input id="restockETA" class="input" type="number" min="0" />
+          </div>
+          <div>
+            <label class="label">Selling Price ($)</label>
+            <input id="price" class="input" type="number" step="0.01" />
+          </div>
+          <div>
+            <label class="label">COGS ($)</label>
+            <input id="cogs" class="input" type="number" step="0.01" />
+          </div>
+          <div>
+            <label class="label">Other Costs (fees+ship+pack) ($)</label>
+            <input id="otherCosts" class="input" type="number" step="0.01" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="saveBtn" class="btn">Save Metrics</button>
+          <button id="calcBtn" class="btn" style="background:#222;color:var(--muted)">Calculate</button>
+          <button id="exportCSV" class="btn" style="background:transparent;border:1px solid rgba(212,175,55,0.12);color:var(--muted)">Export CSV</button>
+        </div>
+
+        <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="card" style="padding:12px;">
+            <strong>Days of Stock (DOS)</strong>
+            <div id="dos" style="font-size:20px;margin-top:6px">—</div>
+            <div class="small">Restock ETA: <span id="etaText">—</span></div>
+          </div>
+          <div class="card" style="padding:12px;">
+            <strong>Profit & ACOS</strong>
+            <div style="margin-top:6px">Net Profit / Unit: $<span id="netProfit">—</span></div>
+            <div style="margin-top:6px">Breakeven ACOS: <span id="breakeven">—</span>%</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="card section">
+        <h3>Campaign Quick Log</h3>
+        <div class="small">Add quick campaign notes and actions (saved locally).</div>
+        <textarea id="campaignNotes" style="min-height:120px;margin-top:8px;padding:10px;border-radius:8px;background:#070707;color:#fff;border:1px solid rgba(255,255,255,0.03)"></textarea>
+        <div style="margin-top:8px"><button id="saveNotes" class="btn">Save Notes</button></div>
+      </div>
+
+    </main>
+
+    <aside>
+      <div class="card">
+        <h3>Launch Checklist</h3>
+        <div class="small">Tick items as you complete them — progress is saved.</div>
+        <div class="checklist" id="checklist">
+          <label class="checkitem"><input type="checkbox" data-key="listing" /> Listing optimized (title, P1, bullets)</label>
+          <label class="checkitem"><input type="checkbox" data-key="images" /> Images uploaded (7 images)</label>
+          <label class="checkitem"><input type="checkbox" data-key="inventory" /> Inventory loaded (DOS & ETA verified)</label>
+          <label class="checkitem"><input type="checkbox" data-key="budget" /> Budget allocated (daily spend set)</label>
+          <label class="checkitem"><input type="checkbox" data-key="keywords" /> Keyword bank uploaded</label>
+          <label class="checkitem"><input type="checkbox" data-key="campaigns" /> Campaigns created (Auto, Broad, Phrase, Exact, ASIN)</label>
+          <label class="checkitem"><input type="checkbox" data-key="negatives" /> Negative keywords uploaded</label>
+          <label class="checkitem"><input type="checkbox" data-key="tracking" /> Tracking sheet connected</label>
+          <label class="checkitem"><input type="checkbox" data-key="launch" /> Live launch (Day 1) complete</label>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px">
+          <button id="clearChecklist" class="btn" style="background:#222;color:var(--muted)">Clear</button>
+          <button id="shareChecklist" class="btn">Copy Checklist</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h3>Quick Actions</h3>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+          <button id="downloadHTML" class="btn">Download Tracker HTML</button>
+          <button id="resetAll" class="btn" style="background:#222;color:var(--muted)">Reset All</button>
+        </div>
+        <div class="footer">Data saved locally (your browser). Use Export CSV to backup metrics.</div>
+      </div>
+    </aside>
+  </div>
+
+</div>
+
+<script>
+// Load saved
+function $(id){return document.getElementById(id)}
+const fields = ['inventory','dailySales','restockETA','price','cogs','otherCosts','campaignNotes'];
+fields.forEach(f=>{const v=localStorage.getItem(f); if(v!==null) $(f).value=v;});
+// checklist
+document.querySelectorAll('#checklist input[type=checkbox]').forEach(cb=>{const key=cb.dataset.key; if(localStorage.getItem('chk_'+key)=='1') cb.checked=true; cb.addEventListener('change',()=>{localStorage.setItem('chk_'+key, cb.checked? '1':'0');});});
+// save metrics
+$('saveBtn').addEventListener('click',()=>{fields.forEach(f=>localStorage.setItem(f, $(f).value)); alert('Metrics saved locally');});
+// save notes
+$('saveNotes').addEventListener('click',()=>{localStorage.setItem('campaignNotes', $('campaignNotes').value); alert('Notes saved');});
+// calculate
+$('calcBtn').addEventListener('click', ()=>{const inv=Number($('inventory').value||0); const daily=Number($('dailySales').value||0); const eta=Number($('restockETA').value||0); const price=Number($('price').value||0); const cogs=Number($('cogs').value||0); const other=Number($('otherCosts').value||0);
+ const dos = daily>0? (inv/daily).toFixed(1): '—'; $('dos').innerText=dos; $('etaText').innerText= eta>0? eta + ' days' : '—'; const net = (price - cogs - other).toFixed(2); $('netProfit').innerText = isNaN(net)? '—' : net; const breakeven = price>0? (( (price - cogs - other)/price)*100).toFixed(1) : '—'; $('breakeven').innerText = isNaN(breakeven)? '—' : breakeven;});
+// export CSV
+$('exportCSV').addEventListener('click', ()=>{const headers=['metric','value']; const rows=[['inventory',$('inventory').value||''],['dailySales',$('dailySales').value||''],['restockETA',$('restockETA').value||''],['price',$('price').value||''],['cogs',$('cogs').value||''],['otherCosts',$('otherCosts').value||''],['netProfit',$('netProfit').innerText||''],['breakeven',$('breakeven').innerText||'']]; let csv = headers.join(',') + '\n' + rows.map(r=>r.join(',')).join('\n'); const blob = new Blob([csv], {type: 'text/csv'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='shavx_tracker.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);});
+// download HTML
+$('downloadHTML').addEventListener('click', ()=>{const html='<!doctype html>'+document.documentElement.innerHTML; const blob=new Blob([html],{type:'text/html'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='SHAVX_PPC_Tracker_Checklist.html'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);});
+// copy checklist
+$('shareChecklist').addEventListener('click', ()=>{let items=[]; document.querySelectorAll('#checklist label').forEach(l=>{const cb=l.querySelector('input'); items.push((cb.checked? '[x] ':'[ ] ') + l.textContent.trim());}); navigator.clipboard.writeText(items.join('\n')).then(()=>alert('Checklist copied'))});
+// clear checklist
+$('clearChecklist').addEventListener('click', ()=>{if(confirm('Clear checklist?')){document.querySelectorAll('#checklist input[type=checkbox]').forEach(cb=>{cb.checked=false; localStorage.removeItem('chk_'+cb.dataset.key)});}});
+// reset all
+$('resetAll').addEventListener('click', ()=>{if(confirm('Reset all saved data?')){fields.forEach(f=>localStorage.removeItem(f)); document.querySelectorAll('#checklist input[type=checkbox]').forEach(cb=>localStorage.removeItem('chk_'+cb.dataset.key)); location.reload();}});
+</script>
+</body>
+</html>
